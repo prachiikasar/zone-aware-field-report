@@ -1,27 +1,31 @@
-Zone-Aware Field Report API (Django + DRF)
+🌍 Zone-Aware Field Report API
+
+(Django + Django REST Framework)
+
 📌 Project Overview
 
-This project is a backend REST API built using Django and Django REST Framework for managing field reports submitted by Field Executives and reviewed by Supervisors.
+This project is a backend REST API built using Django and Django REST Framework (DRF) for managing field reports submitted by Field Executives and reviewed by Supervisors.
 
-The system enforces business rules based on geographic zones, user roles, and submission time.
-Zones are configurable via the database and reports are automatically assigned to zones based on latitude and longitude.
+The system enforces business rules based on user roles, geographic zones, and submission time. Zones are configurable via the database and reports are automatically assigned to zones using latitude and longitude.
 
 🎯 Objective
 
-The objective of this project is to demonstrate:
+This project demonstrates:
 
 Clean backend architecture
 
 Rule-driven API design
 
-Role-based access control (manual, no RBAC libraries)
+Manual role-based access control (no RBAC libraries)
 
-Geographic zone handling
+Geographic zone validation
 
 Time-based risk assessment
 
+Secure, server-side business logic enforcement
+
 👥 User Roles
-1️⃣ Field Executive
+1️⃣ Field Executive (FE)
 
 Can create field reports
 
@@ -29,7 +33,7 @@ Can view only their own reports
 
 Cannot approve or reject reports
 
-2️⃣ Supervisor
+2️⃣ Supervisor (SUP)
 
 Can view reports belonging to their assigned zone
 
@@ -41,7 +45,7 @@ Cannot approve or reject their own reports
 
 🗺 Zone Configuration
 
-Zones are stored in the database and defined using:
+Zones are stored in the database and defined by:
 
 Minimum Latitude
 
@@ -51,11 +55,10 @@ Minimum Longitude
 
 Maximum Longitude
 
-Each report is automatically assigned a zone based on its latitude and longitude at the time of creation.
-
+Each report is automatically assigned a zone based on its latitude and longitude.
 ❌ Reports outside all configured zones are rejected.
 
-📝 Field Report Details
+📝 Field Report Structure
 
 Each field report contains:
 
@@ -73,18 +76,18 @@ Submission Timestamp
 
 Risk Flag (Boolean)
 
-Status (Pending / Approved / Rejected)
+Status (PENDING, APPROVED, REJECTED)
 
-⚙️ Business Rules Implemented
+⚙️ Business Rules
 
-✔ Zone is automatically determined during report creation
-✔ Reports outside any zone are rejected
+✔ Zone is auto-assigned during report creation
+✔ Reports outside configured zones are rejected
 ✔ Reports submitted after 6:00 PM are marked as risky
 ✔ Risky reports require Supervisor approval
 ✔ Supervisors can act only on reports from their zone
-✔ Supervisors cannot approve or reject their own reports
+✔ Supervisors cannot approve/reject their own reports
 
-All business logic is enforced server-side.
+All rules are enforced server-side.
 
 🔗 API Endpoints
 ➕ Create Field Report
@@ -101,7 +104,7 @@ Status defaults to PENDING
 
 GET /api/reports/my/
 
-Returns only reports submitted by logged-in user
+Returns reports created by the logged-in user
 
 📄 View Zone Reports (Supervisor)
 
@@ -115,81 +118,80 @@ PATCH /api/reports/{id}/status/
 
 Allowed values: APPROVED, REJECTED
 
-Enforces zone restriction and self-approval rule
+Enforces zone and self-approval restrictions
 
-3. Required Configuration (Admin Panel)
-To test the API, the following must be set up in http://127.0.0.1:8000/admin/:
+🛠 Required Admin Configuration
 
-Zones: Create a Zone (e.g., "Zone A") with Latitude 18.0 to 19.0 and Longitude 72.0 to 73.0.
+Access admin panel at:
+👉 http://127.0.0.1:8000/admin/
 
-Profiles:
+Setup Requirements
 
-Create a user with a Profile role FE (Field Engineer).
+Zones:
+Example → Zone A
 
-Create a user with a Profile role SUP (Supervisor) and assign them to Zone A.
+Latitude: 18.0 – 19.0
 
-Tokens: Generate an Auth Token for both users.
+Longitude: 72.0 – 73.0
 
-🧪 Testing with Postman
-Use the Authorization header with the value Token <your_key>.
+User Profiles:
 
-Test Geofencing: Submit a report at 18.5, 72.5 (Success) vs 0.0, 0.0 (Error).
+Field Executive (FE)
 
-Test Risk: Submit a report after 6:00 PM; verify is_risky becomes true.
+Supervisor (SUP) assigned to a zone
 
-Test Status: Try to approve a report; verify it only works for supervisors in that zone.
+Tokens:
+Generate authentication tokens for both users
+
+🧪 Testing with Postman / Thunder Client
+
+Use header:
+
+Authorization: Token <your_token>
+
+
+Geofencing Test:
+
+Valid → (18.5, 72.5)
+
+Invalid → (0.0, 0.0)
+
+Risk Test:
+Submit report after 6:00 PM → is_risky = true
+
+Approval Test:
+Ensure only supervisors in the correct zone can approve
 
 📂 Project Structure
-models.py: Defines Zone boundaries and User Profiles.
 
-serializers.py: Contains the core business logic for zone assignment and risk flags.
+models.py → Zones and User Profiles
 
-permissions.py: Custom security logic for zone-based access.
+serializers.py → Zone assignment & risk logic
 
-views.py: Thin controllers that enforce the self-approval restriction.
+permissions.py → Custom access control
+
+views.py → API logic with self-approval checks
 
 🚀 Setup Instructions
-1️⃣ Clone Repository
-git clone <repo-url>
+git clone <repository>   
 cd backend
-
-2️⃣ Create Virtual Environment
 python -m venv venv
 venv\Scripts\activate
-
-3️⃣ Install Dependencies
 pip install django djangorestframework
-
-4️⃣ Apply Migrations
 python manage.py makemigrations
 python manage.py migrate
-
-5️⃣ Create Superuser
 python manage.py createsuperuser
-
-6️⃣ Run Server
 python manage.py runserver
-
-🧪 Testing Instructions
-
-Use Postman / Thunder Client
-
-Create zones via Admin panel
-
-Assign Supervisor to a zone
-
-Test all business rule scenarios
 
 ✅ Evaluation Readiness
 
-✔ Business rules fully implemented
-✔ Clean and readable code
-✔ Scalable design
-✔ Proper error handling
+✔ Business rules fully enforced
+✔ Clean, scalable backend design
+✔ Secure API logic
 ✔ Clear documentation
+✔ Production-ready structure
 
 👤 Author
 
 Prachi Kasar
 Full-Stack Developer | Backend & API Development
-
